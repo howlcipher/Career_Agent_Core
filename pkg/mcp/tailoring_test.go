@@ -228,9 +228,14 @@ func TestProcessJobApplicationPromptFidelity(t *testing.T) {
 	allSystems := strings.Join(systems, "\n")
 	allPrompts := strings.Join(prompts, "\n")
 
-	for _, want := range []string{"anomaly detection", "CCNA foundation", "Do not hallucinate metrics", "Executive Summary"} {
+	for _, want := range []string{"supplied applicant profile evidence", "Preserve official job titles", "Do not invent metrics"} {
 		if !strings.Contains(allSystems, want) {
 			t.Errorf("system prompts lost %q", want)
+		}
+	}
+	for _, forbidden := range []string{"CCNA foundation", "MS Cyber Defense", "9 plus years"} {
+		if strings.Contains(allSystems, forbidden) {
+			t.Errorf("system prompts must remain applicant-agnostic, found %q", forbidden)
 		}
 	}
 	for _, want := range []string{"without extra commentary", "talking points based on my profile"} {

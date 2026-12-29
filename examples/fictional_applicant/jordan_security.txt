@@ -1,0 +1,7 @@
+Jordan Patel
+jordan.patel@example.invalid
+Denver, CO
+https://github.example.invalid/jordan-patel
+
+Security Automation Resume (Fictional)
+Experience building automated secret scanners and DevSecOps checks.

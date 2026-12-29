@@ -957,16 +957,55 @@ func MarkEmailProcessed(messageID string) error {
 // DIFFERENT statuses. For the dedup path that split is outward-facing: a job
 // recorded as applied under one scheme is not deduped under the other, so it
 // can be applied to twice.
-//
-// NormalizeURL normalises the scheme of a URL to https:// if it starts with http://.
-// This prevents the same job from being tracked twice under different schemes.
-// Only the scheme is normalised. Nothing else about the URL is touched, because
-// query strings and trailing paths genuinely distinguish postings on Lever.
+var trackingQueryParams = map[string]struct{}{
+	"gh_src": {}, "lever-source": {}, "fbclid": {}, "gclid": {}, "ref": {},
+}
+
+// NormalizeURL canonicalizes scheme (http->https), lowercase host, strips
+// fragments, trims non-root trailing slashes, and removes known tracking query
+// parameters while preserving substantive posting query strings.
 func NormalizeURL(rawURL string) string {
-	if strings.HasPrefix(rawURL, "http://") {
-		return "https://" + strings.TrimPrefix(rawURL, "http://")
+	trimmed := strings.TrimSpace(rawURL)
+	if trimmed == "" {
+		return ""
 	}
-	return rawURL
+	u, err := url.Parse(trimmed)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		if strings.HasPrefix(trimmed, "http://") {
+			return "https://" + strings.TrimPrefix(trimmed, "http://")
+		}
+		return trimmed
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme == "http" {
+		scheme = "https"
+	}
+	u.Scheme = scheme
+	u.Host = strings.ToLower(u.Host)
+	u.Fragment = ""
+	if len(u.Path) > 1 {
+		u.Path = strings.TrimRight(u.Path, "/")
+	}
+	if u.RawQuery != "" {
+		q := u.Query()
+		changed := false
+		for key := range q {
+			lk := strings.ToLower(key)
+			if strings.HasPrefix(lk, "utm_") {
+				q.Del(key)
+				changed = true
+				continue
+			}
+			if _, drop := trackingQueryParams[lk]; drop {
+				q.Del(key)
+				changed = true
+			}
+		}
+		if changed {
+			u.RawQuery = q.Encode()
+		}
+	}
+	return u.String()
 }
 
 func HasApplied(url string) bool {

@@ -1057,7 +1057,7 @@ func serveAssistedConfirm(w http.ResponseWriter, r *http.Request) {
 	// The confirmation is what releases the session to open the next
 	// application. Doing it here rather than waiting for the ticker is what
 	// makes the next job appear immediately instead of up to 20 seconds later.
-	go advanceApplySession()
+	triggerApplySessionAdvance()
 	response := map[string]any{"status": "confirmed"}
 	// A nonzero ordinal means this confirmation was just captured into the
 	// active dogfood cohort. The dashboard uses this, and only this, to

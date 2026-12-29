@@ -350,4 +350,16 @@ describe('CopyPacket form inventory', () => {
     });
     expect(screen.getByText('What is your notice period?')).toBeInTheDocument();
   }, 10000);
+
+  it('reports an uninventoried prior fill attempt distinctly from not_prepared (bugs.md #553)', async () => {
+    servePacket({
+      entries: preparedEntries,
+      form_inventory: inventory({ state: 'attempted_uninventoried', source: 'automatic' }),
+    });
+    await renderPacket({});
+
+    expect(screen.getByText(/previous fill attempt reached this form/i)).toBeInTheDocument();
+    expect(screen.queryByText(/has not read this employer's form/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Prepare this application/i })).toBeInTheDocument();
+  });
 });

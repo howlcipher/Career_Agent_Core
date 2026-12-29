@@ -4023,8 +4023,27 @@ func uploadCoverLetter(target fillTarget, selector, uploadName string, content [
 		log.Printf("[Auto-Submit] Failed to upload cover letter via %q: %v", selector, err)
 		return false
 	}
-	log.Printf("[Auto-Submit] Cover letter uploaded as %s via %q", uploadName, selector)
+	if !verifyUploadedFile(candidate, uploadName) {
+		log.Printf("[Auto-Submit] Cover letter read-back verification failed for %q via %q", uploadName, selector)
+		return false
+	}
+	log.Printf("[Auto-Submit] Cover letter uploaded and verified as %s via %q", uploadName, selector)
 	return true
+}
+
+// verifyUploadedFile reads back el.files from the browser DOM after
+// SetInputFiles to confirm exactly one non-empty file with the expected name.
+func verifyUploadedFile(loc playwright.Locator, expectedName string) bool {
+	res, err := loc.Evaluate(`(el, want) => {
+		if (!el || !el.files || el.files.length !== 1) return false;
+		const f = el.files[0];
+		return f.size > 0 && (!want || f.name === want);
+	}`, expectedName)
+	if err != nil {
+		return false
+	}
+	ok, _ := res.(bool)
+	return ok
 }
 
 // fillCoverLetterIfPresent supplies the cover letter to whichever control the
@@ -4216,13 +4235,20 @@ func attachResume(target fillTarget, mappedSelector, resumePath string, required
 		return fmt.Errorf("resume at %s is empty", resumePath)
 	}
 
+	uploadName := filepath.Base(resumePath)
+	if uploadName == "" || uploadName == "." || uploadName == string(filepath.Separator) {
+		uploadName = "resume.pdf"
+	}
 	if err := fileInput.SetInputFiles([]playwright.InputFile{{
-		Name:   "resume.pdf",
+		Name:   uploadName,
 		Buffer: content,
 	}}, playwright.LocatorSetInputFilesOptions{Timeout: playwright.Float(fillActionTimeoutMs)}); err != nil {
 		return fmt.Errorf("failed to upload resume via %q: %w", resolvedSelector, err)
 	}
-	log.Printf("[Auto-Submit] Resume uploaded via %q", resolvedSelector)
+	if !verifyUploadedFile(fileInput, uploadName) {
+		return fmt.Errorf("resume upload read-back verification failed for %q via %q", uploadName, resolvedSelector)
+	}
+	log.Printf("[Auto-Submit] Resume uploaded and verified as %s via %q", uploadName, resolvedSelector)
 	return nil
 }
 
@@ -4350,7 +4376,21 @@ func FillAssistedMappedPage(plan AssistedFillPlan) (FillReport, error) {
 		return report, fillErr
 	}
 	report.ATS = plan.ATSName
-	report.Documents = plan.PreparedDocuments()
+	// Only claim documents whose upload controls actually read back verified.
+	if res, err := target.Loc("input[type='file']").EvaluateAll(`els => els.flatMap(e => e.files ? Array.from(e.files).filter(f => f.size > 0).map(f => f.name) : [])`); err == nil {
+		if list, ok := res.([]any); ok {
+			resBase := filepath.Base(plan.ResumePath)
+			covBase := filepath.Base(plan.CoverPath)
+			for _, raw := range list {
+				name, _ := raw.(string)
+				if plan.ResumePath != "" && (name == resBase || name == "resume.pdf") && !slicesContains(report.Documents, "resume") {
+					report.Documents = append(report.Documents, "resume")
+				} else if plan.CoverPath != "" && name == covBase && !slicesContains(report.Documents, "cover_letter") {
+					report.Documents = append(report.Documents, "cover_letter")
+				}
+			}
+		}
+	}
 
 	after, err := SnapshotControls(target)
 	if err != nil {

@@ -562,7 +562,7 @@ func TestGetAssistedDocument_MasterCoverLetterServedWhenEnabled(t *testing.T) {
 	defer teardownTestDB()
 	permissiveAssistedProfile(t)
 
-	const masterPath = "Omni_CoverLetter.pdf"
+	const masterPath = "master_cover_letter.pdf"
 	const masterContent = "%PDF-1.7 master cover letter content"
 	if err := os.WriteFile(masterPath, []byte(masterContent), 0o600); err != nil {
 		t.Fatal(err)
@@ -681,7 +681,7 @@ func TestAssistedDocumentExists_CoverLetterReadinessFollowsTheMasterLetter(t *te
 	defer teardownTestDB()
 	permissiveAssistedProfile(t)
 
-	const masterPath = "Omni_CoverLetter.pdf"
+	const masterPath = "master_cover_letter.pdf"
 	const postingURL = "https://captcha.example/jobs/queue-master-cl"
 	if _, err := AddToFunnel("Queue CL Co", "Engineer", postingURL, "BLOCKED_CAPTCHA"); err != nil {
 		t.Fatal(err)
@@ -1091,7 +1091,7 @@ func TestGetAssistedQueue_ReadinessFieldsFollowTheDocumentsOnDisk(t *testing.T) 
 	defer teardownTestDB()
 	permissiveAssistedProfile(t)
 
-	const masterCoverLetter = "Omni_CoverLetter.pdf"
+	const masterCoverLetter = "master_cover_letter.pdf"
 	const postingURL = "https://captcha.example/jobs/queue-readiness"
 	origResolver := resolveMasterCoverLetter
 	defer func() { resolveMasterCoverLetter = origResolver }()

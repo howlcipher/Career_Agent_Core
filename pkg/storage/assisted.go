@@ -521,10 +521,15 @@ func RecordAssistedAnswersApplied(conn *sql.DB, jobID, owner string, summary Ass
 	// statement runs only from a live assisted browser that just typed real
 	// answers, so any stale 'automatic' source this row carried is exactly
 	// wrong now -- these values are on screen in front of the operator.
+	// Accumulate onto any prior assisted fill summary so applying operator
+	// answers never erases earlier refill counts or document labels.
+	prior, _ := GetFillSummary(conn, jobID)
+	totalFilled := prior.FilledCount + summary.FilledCount
+	totalReused := prior.ReusedAnswers + summary.ReusedAnswers
 	if _, err := conn.Exec(`UPDATE assisted_fill_summary
 		SET filled_count = ?, reused_answers = ?, unresolved_count = 0, recorded_at = ?,
 			fill_attempted_at = COALESCE(fill_attempted_at, ?), fill_source = ?
-		WHERE job_id = ?`, summary.FilledCount, summary.ReusedAnswers, now.UTC(), now.UTC(), FillSourceAssisted, jobID); err != nil {
+		WHERE job_id = ?`, totalFilled, totalReused, now.UTC(), now.UTC(), FillSourceAssisted, jobID); err != nil {
 		return fmt.Errorf("update assisted fill summary: %w", err)
 	}
 	return nil
@@ -535,7 +540,7 @@ func RecordAssistedAnswersApplied(conn *sql.DB, jobID, owner string, summary Ass
 // manually, but the queue must not claim that documents or fields were ready.
 func RecordAssistedManualReview(conn *sql.DB, jobID, owner string, now time.Time) error {
 	result, err := conn.Exec(`UPDATE assisted_applications SET assisted_state = 'manual_review', updated_at = ?
-		WHERE job_id = ? AND assisted_state = 'continue_requested' AND lease_owner = ? AND lease_expires_at > ?`,
+		WHERE job_id = ? AND assisted_state IN ('continue_requested', 'answers_provided') AND lease_owner = ? AND lease_expires_at > ?`,
 		now.UTC(), jobID, owner, now.UTC())
 	if err != nil {
 		return fmt.Errorf("record assisted manual review: %w", err)

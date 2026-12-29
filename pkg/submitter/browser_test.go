@@ -370,6 +370,13 @@ func (m *MockLocator) Evaluate(expression string, arg interface{}, options ...pl
 	return false, nil
 }
 
+func (m *MockLocator) EvaluateAll(expression string, options ...any) (any, error) {
+	if m.evaluateFunc != nil {
+		return m.evaluateFunc(expression)
+	}
+	return nil, nil
+}
+
 func (m *MockLocator) SelectOption(values playwright.SelectOptionValues, options ...playwright.LocatorSelectOptionOptions) ([]string, error) {
 	if m.selectOptionFunc != nil {
 		return m.selectOptionFunc(values)
@@ -2366,7 +2373,7 @@ func writeTempCoverLetter(t *testing.T, content string) string {
 // be renamed .txt — the employer should receive the formatted document.
 func TestFillCoverLetter_UploadsPDFUnderPDFName(t *testing.T) {
 	pdfBytes := []byte("%PDF-1.4\nfake pdf body\n%%EOF")
-	path := filepath.Join(t.TempDir(), "Omni_CoverLetter.pdf")
+	path := filepath.Join(t.TempDir(), "master_cover_letter.pdf")
 	if err := os.WriteFile(path, pdfBytes, 0644); err != nil {
 		t.Fatalf("failed to write temp pdf: %v", err)
 	}
@@ -2431,7 +2438,7 @@ func TestFillCoverLetter_NeverPastesRawPDFBytes(t *testing.T) {
 // form offers an upload control, the same treatment the resume gets.
 func TestFillCoverLetter_PrefersUploadOverPasteWhenMappingPointsAtTextarea(t *testing.T) {
 	pdfBytes := []byte("%PDF-1.4\nfake pdf\n%%EOF")
-	path := filepath.Join(t.TempDir(), "Omni_CoverLetter.pdf")
+	path := filepath.Join(t.TempDir(), "master_cover_letter.pdf")
 	if err := os.WriteFile(path, pdfBytes, 0644); err != nil {
 		t.Fatalf("failed to write temp pdf: %v", err)
 	}
@@ -3994,7 +4001,7 @@ func TestEnumerateComboboxOptions_NeverLeaksInternalIDsToTheModel(t *testing.T) 
 }
 
 // bugs.md #104: Reddit's job 7956443 filled all five custom questions with
-// sensible values -- "company website", "Stellantis Financial Services",
+// sensible values -- "company website", "Example Financial Services",
 // "Yes", "No", "I agree" -- committed all three comboboxes, and the identical
 // five came back flagged with the page byte-for-byte unchanged (140544 chars
 // twice). Nothing was left for the model to fix; the submission was never
@@ -4002,7 +4009,7 @@ func TestEnumerateComboboxOptions_NeverLeaksInternalIDsToTheModel(t *testing.T) 
 func TestAllFieldsWereSet_RequiresEveryRejectedFieldToHaveBeenWritten(t *testing.T) {
 	applied := map[string]string{
 		"#question_67179374": "company website",
-		"#question_67179375": "Stellantis Financial Services",
+		"#question_67179375": "Example Financial Services",
 		"#question_67179376": "Yes",
 	}
 	all := []string{"question_67179374", "question_67179375", "question_67179376"}

@@ -269,6 +269,18 @@ export function CopyPacket({ jobId, active }: CopyPacketProps) {
           </>
         );
 
+      case 'attempted_uninventoried':
+        return (
+          <>
+            <h5 className="copy-packet-heading">Form inventory</h5>
+            <p className="detail-meta">
+              A previous fill attempt reached this form, but Career Agent did not catalog its
+              questions — prepare this application to see what else the form asks.
+            </p>
+            {prepareButton('Prepare this application')}
+          </>
+        );
+
       default:
         // Reached by not_prepared and by anything unrecognised — an older
         // packet payload with no form_inventory at all, or a state string from

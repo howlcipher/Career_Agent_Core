@@ -1,0 +1,12 @@
+Alex Rivera
+alex.rivera@example.invalid
+555-010-1200
+Columbus, OH
+https://linkedin.example.invalid/in/alex-rivera
+
+Summary
+Fictional sample applicant with a single plain-text resume and no GitHub or portfolio repository.
+
+Experience
+Operations Specialist | Fictional Freight Co | 2022 - Present
+- Built recurring scheduling sheets and weekly reporting checklists.

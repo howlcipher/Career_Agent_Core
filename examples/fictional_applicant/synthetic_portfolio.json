@@ -1,0 +1,13 @@
+{
+  "name": "Jordan Patel",
+  "skills": ["go", "python", "internal tools", "security automation", "devsecops"],
+  "experience": [
+    {
+      "id": "exp-synth-one",
+      "company": "Example Software Inc",
+      "title": "Automation Engineer",
+      "date": "2022 - Present",
+      "provenance": "paid"
+    }
+  ]
+}

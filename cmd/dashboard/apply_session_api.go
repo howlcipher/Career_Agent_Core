@@ -66,7 +66,7 @@ func serveApplySessionStart(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}
-	go advanceApplySession()
+	triggerApplySessionAdvance()
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{"session": session})
 }
@@ -118,7 +118,7 @@ func serveApplySessionControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if resume {
-		go advanceApplySession()
+		triggerApplySessionAdvance()
 	}
 	session, err := storage.GetApplySession(db)
 	if err != nil {
@@ -133,7 +133,18 @@ func serveApplySessionControl(w http.ResponseWriter, r *http.Request) {
 // applySessionAdvance serializes auto-advance. Two triggers can fire at once —
 // a confirmation and the background tick — and both would otherwise try to open
 // a browser for the same next application.
-var applySessionAdvance sync.Mutex
+var (
+	applySessionAdvance sync.Mutex
+	applySessionWG      sync.WaitGroup
+)
+
+func triggerApplySessionAdvance() {
+	applySessionWG.Add(1)
+	go func() {
+		defer applySessionWG.Done()
+		advanceApplySession()
+	}()
+}
 
 // advanceApplySession opens the session's next application, if there is one and
 // it is safe to open.
@@ -169,7 +180,7 @@ func advanceApplySession() {
 			return
 		}
 		log.Printf("advanceApplySession: deferred job %s (%s)", jobID, reason)
-		go advanceApplySession()
+		triggerApplySessionAdvance()
 		return
 	}
 	if err := storage.MarkApplySessionItemOpen(db, jobID); err != nil {

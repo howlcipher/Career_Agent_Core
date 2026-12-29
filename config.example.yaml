@@ -1,0 +1,102 @@
+# Clean blank configuration template for career-agent (schema_version: 1).
+# Copy outside this checkout into your isolated data root:
+#   ~/.local/share/career-agent/applicants/<your-id>/config.yaml
+schema_version: 1
+
+applicant:
+  id: "your-applicant-id"
+  confirmed: false
+  identity:
+    full_name: "YOUR FULL NAME"
+    first_name: "FIRST"
+    last_name: "LAST"
+    email: "you@example.com"
+    phone: ""
+    location: "City, State"
+    country: "US"
+    region: ""
+    languages: ["English"]
+  links:
+    linkedin: ""
+    github: ""
+    portfolio: ""
+  experience: []
+  education: []
+  resumes:
+    - id: "primary"
+      path: "/absolute/path/to/your_resume.pdf"
+      label: "Primary Resume"
+      audience: "Target roles"
+      primary: true
+  reusable_answers: {}
+  disclosure_rules: []
+
+active_campaign: "default"
+
+campaigns:
+  default:
+    name: "Default Job Search"
+    role_families:
+      - "Example Role Title"
+    industries: []
+    keywords:
+      - "example-skill"
+    related_titles: []
+    responsibility_signals: []
+    deprioritize_signals: []
+    seniority: []
+    country: "US"
+    # Distinguish unset from unrestricted: either list eligible_regions OR set regions_no_preference: true.
+    eligible_regions: []
+    regions_no_preference: true
+    # One of: remote_only, hybrid_ok, onsite_ok, no_preference
+    work_arrangement: "no_preference"
+    # One of: none, limited, any, no_preference
+    travel_policy: "no_preference"
+    employment:
+      allowed_relationships: []
+      excluded_types: []
+      allow_consulting_direct: false
+      # Set false and populate allowed_relationships to restrict (e.g. ["direct_w2"]).
+      no_preference: true
+    compensation:
+      currency: "USD"
+      pay_period: "annual"
+      # Set no_minimum: false and provide base_pay_floor to enforce a strict base floor.
+      base_pay_floor: null
+      preferred_pay: null
+      no_minimum: true
+      unknown_pay_policy: "needs_verification"
+      ignore_non_base: true
+    exclusions:
+      companies: []
+      domains: []
+      keywords: []
+    max_age_days: 30
+    sources: ["manual", "greenhouse", "lever", "ashby"]
+    batch_size: 10
+    ranking_priorities: ["fit", "preferred_pay", "recency", "direct_apply"]
+
+execution:
+  interactive_agent: "auto"
+  # One of: visible, disabled
+  browser_mode: "visible"
+  permitted_destinations: []
+  document_handling:
+    prefer_verified_pdf: true
+    allow_isolated_tailoring: false
+  review_preferences:
+    group_equivalent_questions: true
+    keep_browser_open: true
+  batch_budget: 10
+  discovery_cap: 100
+  retention_days: 90
+  optional_integrations:
+    howlwriter: false
+    howlproof: false
+    howlplane: false
+  # Enforced invariant: final submission always stays manual.
+  manual_submission_only: true
+
+# Optional read-only evidence sources (pdf, text, mapped_json, portfolio_variants).
+evidence_sources: []

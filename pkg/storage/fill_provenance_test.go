@@ -469,8 +469,8 @@ func TestFillProvenance_FormInventoryIsUnchanged(t *testing.T) {
 		t.Fatalf("a fresh job should be not_prepared, got %q", before.State)
 	}
 
-	// An attempt marker alone says a fill was tried, not that the form was
-	// read. FormInventory answers a different question and must not move.
+	// A fill attempt marker says a fill reached the form without cataloging it
+	// (bugs.md #553), distinct from both not_prepared and ready.
 	if err := MarkFillAttempted(db, "1", time.Now()); err != nil {
 		t.Fatal(err)
 	}
@@ -478,8 +478,8 @@ func TestFillProvenance_FormInventoryIsUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if after.State != FormInventoryNotPrepared {
-		t.Fatalf("a fill attempt was mistaken for knowledge of the form: %q", after.State)
+	if after.State != FormInventoryAttemptedUninventoried {
+		t.Fatalf("state = %q, want %q", after.State, FormInventoryAttemptedUninventoried)
 	}
 
 	// Preparation, meanwhile, still makes it ready via recorded questions.
