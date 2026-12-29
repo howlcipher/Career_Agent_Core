@@ -98,6 +98,7 @@ func setupUpgradedLegacyDB(t *testing.T) {
 	previous := db
 	t.Cleanup(func() { db = previous })
 	db = openLegacyDatabase(t)
+	t.Cleanup(func() { applySessionWG.Wait() })
 	if err := prepareDashboardSchema(db); err != nil {
 		t.Fatalf("prepare dashboard schema: %v", err)
 	}
