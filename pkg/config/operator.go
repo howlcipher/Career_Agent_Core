@@ -178,19 +178,19 @@ func ApplyOperatorSettings(p *Profile, op *OperatorSettings) error {
 		p.AutoSubmit = false
 		p.AutoSubmitClick = false
 		p.CopilotMode = false
-		p.SkipScoring = false
 	case ApplicationModeAssisted:
 		p.AutoSubmit = true
 		p.AutoSubmitClick = false
 		p.CopilotMode = true
-		p.SkipScoring = false
 	case ApplicationModeAutomatic:
 		p.AutoSubmit = true
 		p.AutoSubmitClick = true
 		p.CopilotMode = false
-		p.SkipScoring = false
 	default:
 		return fmt.Errorf("invalid application mode: %s", op.ApplicationMode)
+	}
+	if op.MinimumFitScore > 0 {
+		p.SkipScoring = false
 	}
 
 	// Minimum fit score is now authoritative, though the threshold was hardcoded before.

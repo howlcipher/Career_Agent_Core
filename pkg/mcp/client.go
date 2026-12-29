@@ -18,7 +18,7 @@ import (
 	"github.com/howlcipher/Career_Agent_Core/pkg/util"
 )
 
-const SystemPrompt = "You are an expert technical recruiter. Analyze the job description and tailor the base resume and cover letter. Emphasize Python and Go automation tools, log parsing, anomaly detection, MS Cyber Defense coursework, CCNA foundation, and secure network infrastructure deployments. Use the heading Executive Summary. Do not hallucinate metrics. Write a three paragraph cover letter highlighting 9 plus years of IT and software experience. Output the resume in Markdown and the cover letter in plain text. Do not use hyphens."
+const SystemPrompt = "You are an expert technical recruiter. Analyze the job description and tailor the base resume and cover letter strictly from the supplied applicant profile evidence. Preserve official job titles, dates, education status, and qualifications. Distinguish paid employment from independent or academic projects. Do not invent metrics, skills, certifications, or experience. Output the resume in Markdown and the cover letter in plain text."
 
 var apiCallCount uint64
 
@@ -151,29 +151,43 @@ func trimForScoring(desc string) string {
 
 // isForeignLocationRestricted checks for unambiguous title patterns indicating remote roles outside candidate country.
 func isForeignLocationRestricted(title string) bool {
+	return isForeignLocationRestrictedForCountries(title, []string{"US"})
+}
+
+func isForeignLocationRestrictedForCountries(title string, allowedCountries []string) bool {
+	allowed := map[string]bool{}
+	for _, code := range allowedCountries {
+		allowed[strings.ToUpper(strings.TrimSpace(code))] = true
+	}
+	if len(allowed) == 0 {
+		return false
+	}
 	titleLower := strings.ToLower(title)
-	foreignPatterns := []string{
-		"remote from romania",
-		"remote from hungary",
-		"remote from poland",
-		"remote from germany",
-		"remote from india",
-		"remote from uk",
-		"remote from canada",
-		"remote (emea)",
-		"remote (latam)",
-		"remote (apac)",
-		"remote - emea",
-		"remote - latam",
-		"remote - apac",
-		"remote in romania",
-		"remote in hungary",
-		"remote in poland",
-		"remote in germany",
-		"remote in uk",
+	foreignPatterns := []struct {
+		pattern string
+		code    string
+	}{
+		{"remote from romania", "RO"},
+		{"remote from hungary", "HU"},
+		{"remote from poland", "PL"},
+		{"remote from germany", "DE"},
+		{"remote from india", "IN"},
+		{"remote from uk", "GB"},
+		{"remote from canada", "CA"},
+		{"remote (emea)", "EMEA"},
+		{"remote (latam)", "LATAM"},
+		{"remote (apac)", "APAC"},
+		{"remote - emea", "EMEA"},
+		{"remote - latam", "LATAM"},
+		{"remote - apac", "APAC"},
+		{"remote in romania", "RO"},
+		{"remote in hungary", "HU"},
+		{"remote in poland", "PL"},
+		{"remote in germany", "DE"},
+		{"remote in uk", "GB"},
 	}
 	for _, p := range foreignPatterns {
-		if strings.Contains(titleLower, p) {
+		if strings.Contains(titleLower, p.pattern) && !allowed[p.code] {
 			return true
 		}
 	}
@@ -181,8 +195,12 @@ func isForeignLocationRestricted(title string) bool {
 }
 
 func (c *Client) ScoreJob(scrapedData map[string]string, profileConstraints map[string]interface{}, parsedDocument string) (int, error) {
-	// Fast pre-LLM filter: if title explicitly specifies a foreign country restriction, immediately disqualify
-	if isForeignLocationRestricted(strings.ToLower(scrapedData["title"])) {
+	// Fast pre-LLM filter: if title explicitly specifies a foreign country restriction outside allowed_countries, disqualify
+	allowedCountries := []string{"US"}
+	if raw, ok := profileConstraints["allowed_countries"].([]string); ok && len(raw) > 0 {
+		allowedCountries = raw
+	}
+	if isForeignLocationRestrictedForCountries(strings.ToLower(scrapedData["title"]), allowedCountries) {
 		return 0, nil
 	}
 
@@ -282,8 +300,8 @@ const (
 	tailoringKeyInterviewPrep = "interview_prep"
 
 	tailoringGapSystem    = "You are an expert technical recruiter. Analyze the job description and the candidate's profile. Identify key skills, tools, or requirements in the job description that are MISSING or UNDERREPRESENTED in the candidate's profile. Output ONLY a comma-separated list of these missing keywords. If none, output 'NONE'."
-	tailoringResumeSystem = "You are an expert technical recruiter. Analyze the job description and tailor the base resume. Emphasize Python and Go automation tools, log parsing, anomaly detection, MS Cyber Defense coursework, CCNA foundation, and secure network infrastructure deployments. Use the heading Executive Summary. Do not hallucinate metrics. Do not use hyphens."
-	tailoringCoverSystem  = "You are an expert technical recruiter. Analyze the job description and tailor the cover letter. Emphasize Python and Go automation tools, log parsing, anomaly detection, MS Cyber Defense coursework, CCNA foundation, and secure network infrastructure deployments. Do not hallucinate metrics. Write a three paragraph cover letter highlighting 9 plus years of IT and software experience. Do not use hyphens."
+	tailoringResumeSystem = "You are an expert technical recruiter. Analyze the job description and tailor the base resume strictly from the supplied applicant profile evidence. Preserve official job titles, dates, education status, and qualifications. Do not invent metrics, skills, certifications, or experience."
+	tailoringCoverSystem  = "You are an expert technical recruiter. Analyze the job description and draft a concise, grounded cover letter strictly from the supplied applicant profile evidence. Preserve official titles, dates, and project provenance. Do not invent metrics or experience."
 	tailoringPrepSystem   = "You are an expert technical recruiter. Analyze the job description and create an interview preparation sheet."
 )
 

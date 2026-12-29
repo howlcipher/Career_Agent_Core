@@ -99,7 +99,7 @@ type Profile struct {
 	// management track despite naming DevOps. Defaults to false (rejected):
 	// a profile written before this field existed gets the corrected,
 	// stricter behavior by default, which is the point of this setting
-	// existing at all (William's queue was dominated by Director/Principal
+	// existing at all (a real applicant's queue was dominated by Director/Principal
 	// leadership roles that a keyword-only gate waved through).
 	AllowManagementRoles bool `yaml:"allow_management_roles"`
 

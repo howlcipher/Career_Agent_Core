@@ -36,7 +36,7 @@ func ExtractDocumentText(path string) (string, error) {
 
 func ExtractFromFallbackPDF(path string) (string, error) {
 	if path == "" {
-		path = "__William_Elias_Resume__.pdf"
+		path = "master_resume.pdf"
 	}
 
 	f, r, err := pdf.Open(path)

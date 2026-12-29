@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/http"
 	"strings"
 	"time"
 
@@ -18,6 +19,14 @@ import (
 	"github.com/howlcipher/Career_Agent_Core/pkg/storage"
 	"github.com/howlcipher/Career_Agent_Core/pkg/submitter"
 )
+
+func checkJobAliveGuarded(ctx context.Context, jobURL string, guard *security.NetworkGuard) error {
+	var client *http.Client
+	if guard != nil {
+		client = guard.HTTPClient(10 * time.Second)
+	}
+	return checkJobAliveWithClient(ctx, jobURL, client)
+}
 
 const (
 	StateInit       graph.State = "INIT"
@@ -175,7 +184,7 @@ func buildJobPipeline(deps JobPipelineDeps) *graph.Graph[*JobState] {
 			}
 			return StateEnd, nil
 		}
-		checkErr := checkJobAlive(ctx, job.URL)
+		checkErr := checkJobAliveGuarded(ctx, job.URL, deps.NetworkGuard)
 		if deps.CircuitBreaker != nil {
 			if checkErr == nil || errors.Is(checkErr, errDeadRedirect) {
 				deps.CircuitBreaker.recordSuccess(preflightDomain)
@@ -490,7 +499,7 @@ func buildJobPipeline(deps JobPipelineDeps) *graph.Graph[*JobState] {
 
 		log.Printf("[Worker-%d] Revalidating posting freshness for %s before document generation...", workerID, job.CompanyName)
 		freshnessStart := time.Now()
-		checkErr := checkJobAlive(ctx, job.URL)
+		checkErr := checkJobAliveGuarded(ctx, job.URL, deps.NetworkGuard)
 		if deps.CircuitBreaker != nil {
 			if checkErr == nil || errors.Is(checkErr, errDeadRedirect) {
 				deps.CircuitBreaker.recordSuccess(freshnessDomain)

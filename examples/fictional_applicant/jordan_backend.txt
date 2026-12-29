@@ -1,0 +1,7 @@
+Jordan Patel
+jordan.patel@example.invalid
+Denver, CO
+https://github.example.invalid/jordan-patel
+
+Backend & Developer Tools Resume (Fictional)
+Experience building Go and Python internal APIs and developer productivity tooling.

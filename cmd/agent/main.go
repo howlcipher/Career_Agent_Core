@@ -318,17 +318,32 @@ func getATSProvider(jobURL string) string {
 }
 
 func checkJobAlive(ctx context.Context, jobURL string) error {
-	client := &http.Client{
-		Timeout: 10 * time.Second,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if reason := submitter.DeadRedirectReason(jobURL, req.URL.String()); reason != "" {
-				return fmt.Errorf("%w: %s", errDeadRedirect, reason)
+	return checkJobAliveWithClient(ctx, jobURL, nil)
+}
+
+func checkJobAliveWithClient(ctx context.Context, jobURL string, baseClient *http.Client) error {
+	client := &http.Client{Timeout: 10 * time.Second}
+	if baseClient != nil {
+		copied := *baseClient
+		if copied.Timeout == 0 {
+			copied.Timeout = 10 * time.Second
+		}
+		client = &copied
+	}
+	baseCheckRedirect := client.CheckRedirect
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if baseCheckRedirect != nil {
+			if err := baseCheckRedirect(req, via); err != nil {
+				return err
 			}
-			if len(via) >= 10 {
-				return errors.New("stopped after 10 redirects")
-			}
-			return nil
-		},
+		}
+		if reason := submitter.DeadRedirectReason(jobURL, req.URL.String()); reason != "" {
+			return fmt.Errorf("%w: %s", errDeadRedirect, reason)
+		}
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		return nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, jobURL, nil)
 	if err != nil {

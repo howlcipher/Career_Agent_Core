@@ -112,6 +112,21 @@ func QuestionKey(prompt string) string {
 	return normalized[:maxReadableKey] + "#" + hex.EncodeToString(sum[:8])
 }
 
+// LookupReusableAnswer returns a non-empty approved answer matching key,
+// case-insensitive label, or normalized QuestionKey(label).
+func LookupReusableAnswer(answersMap map[string]string, key, label string) (string, bool) {
+	if v, ok := answersMap[key]; ok && strings.TrimSpace(v) != "" {
+		return v, true
+	}
+	gk := QuestionKey(label)
+	for k, v := range answersMap {
+		if (strings.EqualFold(k, label) || QuestionKey(k) == gk) && strings.TrimSpace(v) != "" {
+			return v, true
+		}
+	}
+	return "", false
+}
+
 // normalizeCompany reduces an employer name to a scope-stable form, so
 // "Grafana Labs, Inc." and "Grafana Labs" are one company. It mirrors the
 // intent of the assisted queue's own duplicate normalization rather than

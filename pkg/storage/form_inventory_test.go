@@ -247,13 +247,14 @@ func TestDeriveFormInventory_AStampedFillSummaryIsNotEvidenceOfAnything(t *testi
 	if failed.State != FormInventoryFailed {
 		t.Fatalf("state = %q: a stamped fill summary must not make a failed inspection look ready", failed.State)
 	}
-	// And on its own, with no verdict at all, the stamp proves nothing.
+	// And on its own, with no verdict at all, a fill attempt is reported as
+	// attempted_uninventoried (bugs.md #553), never as ready.
 	bare, err := DeriveFormInventory(db, "2")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bare.State != FormInventoryNotPrepared {
-		t.Fatalf("state = %q: recorded_at alone must never mean a form was read", bare.State)
+	if bare.State != FormInventoryAttemptedUninventoried {
+		t.Fatalf("state = %q, want %q: an attempted fill without inventory must not claim ready or not_prepared", bare.State, FormInventoryAttemptedUninventoried)
 	}
 }
 
@@ -440,5 +441,42 @@ func TestFormInventoryIsStale_OnlyForOldSuccessfulReadings(t *testing.T) {
 	}
 	if FormInventoryIsStale(FormInventory{State: FormInventoryReady, InspectedAt: "not a time"}, now) {
 		t.Fatal("an unparseable timestamp must not be reported as stale")
+	}
+}
+
+func TestDeriveFormInventory_AttemptedWithoutInventoryReportsDistinctState(t *testing.T) {
+	setupTestDB(t)
+	defer teardownTestDB()
+	seedLeverJob(t, 1, "auto-attempt")
+	seedLeverJob(t, 2, "assisted-attempt")
+
+	now := time.Now().UTC()
+	if err := MarkFillAttempted(db, "1", now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE assisted_fill_summary SET fill_source = ? WHERE job_id = ?`, FillSourceAutomatic, "1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := MarkFillAttempted(db, "2", now); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id     string
+		source string
+	}{
+		{"1", FillSourceAutomatic},
+		{"2", FillSourceAssisted},
+	} {
+		inv, err := DeriveFormInventory(db, tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inv.State != FormInventoryAttemptedUninventoried {
+			t.Fatalf("job %s state = %q, want %q", tc.id, inv.State, FormInventoryAttemptedUninventoried)
+		}
+		if inv.Source != tc.source {
+			t.Fatalf("job %s source = %q, want %q", tc.id, inv.Source, tc.source)
+		}
 	}
 }

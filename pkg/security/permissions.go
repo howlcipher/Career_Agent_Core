@@ -20,7 +20,6 @@ var privateWorkspaceFiles = []string{
 	"profile.yaml",
 	"master_resume.pdf",
 	"master_cover_letter.txt",
-	"Omni_CoverLetter.pdf",
 }
 
 var privateWorkspaceGlobs = []string{

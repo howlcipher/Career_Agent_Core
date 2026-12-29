@@ -1,0 +1,75 @@
+schema_version: 1
+applicant:
+  id: "jordan-patel"
+  confirmed: true
+  identity:
+    full_name: "Jordan Patel"
+    first_name: "Jordan"
+    last_name: "Patel"
+    email: "jordan.patel@example.invalid"
+    phone: "555-010-2400"
+    location: "Denver, CO"
+    country: "US"
+    region: "CO"
+    languages: ["English"]
+  links:
+    github: "https://github.example.invalid/jordan-patel"
+  resumes:
+    - id: "backend"
+      path: "./jordan_backend.txt"
+      label: "Backend Engineering Resume"
+      audience: "Backend APIs and developer tools"
+      keywords: ["go", "python", "api", "internal tools"]
+      primary: true
+    - id: "security"
+      path: "./jordan_security.txt"
+      label: "Security Tooling Resume"
+      audience: "Security automation and DevSecOps"
+      keywords: ["security", "secrets", "devsecops", "scanner"]
+  reusable_answers:
+    city: "Denver, CO"
+active_campaign: "eng"
+campaigns:
+  eng:
+    name: "Remote Software Engineering"
+    role_families: ["Software Engineer", "Platform Engineer", "Security Automation Engineer"]
+    keywords: ["go", "python", "internal tools", "security"]
+    country: "US"
+    eligible_regions: ["CO"]
+    work_arrangement: "remote_only"
+    travel_policy: "none"
+    employment:
+      allowed_relationships: ["direct_w2"]
+      excluded_types: ["contract", "staffing", "part_time", "internship"]
+      allow_consulting_direct: true
+    compensation:
+      currency: "USD"
+      pay_period: "annual"
+      base_pay_floor: 92000
+      preferred_pay: 108000
+      unknown_pay_policy: "needs_verification"
+      ignore_non_base: true
+    max_age_days: 30
+    sources: ["manual"]
+    batch_size: 10
+execution:
+  interactive_agent: "auto"
+  browser_mode: "visible"
+  document_handling:
+    prefer_verified_pdf: true
+    allow_isolated_tailoring: false
+  review_preferences:
+    group_equivalent_questions: true
+    keep_browser_open: true
+  batch_budget: 10
+  discovery_cap: 50
+  retention_days: 90
+  manual_submission_only: true
+evidence_sources:
+  - id: "synthetic-portfolio"
+    kind: "mapped_json"
+    path: "./synthetic_portfolio.json"
+    read_only: true
+    field_map:
+      skills: "skills"
+      experience: "experience"

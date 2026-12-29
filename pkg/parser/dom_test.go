@@ -189,8 +189,8 @@ func TestStripPresentationalAttrs_MeaningfullyReducesSize(t *testing.T) {
 // inference budget on this hardware and made big forms fail on time.
 func TestPruneDOMToInvalidFields(t *testing.T) {
 	form := `<form>
-		<label for="fn">First Name</label><input id="fn" name="first_name" value="Will">
-		<label for="ln">Last Name</label><input id="ln" name="last_name" value="Elias">
+		<label for="fn">First Name</label><input id="fn" name="first_name" value="Alex">
+		<label for="ln">Last Name</label><input id="ln" name="last_name" value="Rivera">
 		<label for="ph">Phone</label><input id="ph" name="phone" aria-invalid="true">
 		<textarea id="why" name="why" data-invalid="true"></textarea>
 		<select id="src" name="source"><option>LinkedIn</option></select>

@@ -71,7 +71,7 @@ func TestMatchTrackedCompany(t *testing.T) {
 // improvements.md #32: pulling the code out of a real Greenhouse email body.
 // This is the exact wording observed live for the Surt AI application.
 func TestExtractSecurityCode_RealGreenhouseWording(t *testing.T) {
-	body := `Hi William,
+	body := `Hi Alex,
 
 Copy and paste this code into the security code field on your application:
 

@@ -1,0 +1,63 @@
+schema_version: 1
+applicant:
+  id: "alex-rivera"
+  confirmed: true
+  identity:
+    full_name: "Alex Rivera"
+    first_name: "Alex"
+    last_name: "Rivera"
+    email: "alex.rivera@example.invalid"
+    phone: "555-010-1200"
+    location: "Columbus, OH"
+    country: "US"
+    region: "OH"
+    languages: ["English", "Spanish"]
+  links:
+    linkedin: "https://linkedin.example.invalid/in/alex-rivera"
+  resumes:
+    - id: "primary"
+      path: "./alex_rivera_resume.txt"
+      label: "General Operations Resume"
+      audience: "Customer Operations & Project Coordination"
+      primary: true
+  reusable_answers:
+    city: "Columbus, OH"
+active_campaign: "ops"
+campaigns:
+  ops:
+    name: "Remote Operations"
+    role_families: ["Operations Specialist", "Project Coordinator"]
+    keywords: ["scheduling", "reporting", "process improvement"]
+    country: "US"
+    eligible_regions: ["OH"]
+    work_arrangement: "remote_only"
+    travel_policy: "limited"
+    max_travel_percent: 15
+    employment:
+      allowed_relationships: ["direct_w2"]
+      excluded_types: ["contract", "temporary", "staffing", "part_time"]
+      allow_consulting_direct: true
+    compensation:
+      currency: "USD"
+      pay_period: "annual"
+      base_pay_floor: 68000
+      preferred_pay: 80000
+      unknown_pay_policy: "needs_verification"
+      ignore_non_base: true
+    max_age_days: 30
+    sources: ["manual"]
+    batch_size: 5
+execution:
+  interactive_agent: "auto"
+  browser_mode: "visible"
+  document_handling:
+    prefer_verified_pdf: true
+    allow_isolated_tailoring: false
+  review_preferences:
+    group_equivalent_questions: true
+    keep_browser_open: true
+  batch_budget: 5
+  discovery_cap: 25
+  retention_days: 90
+  manual_submission_only: true
+evidence_sources: []

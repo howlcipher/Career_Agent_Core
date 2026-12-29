@@ -37,6 +37,10 @@ const (
 	// FormInventoryFailed: the most recent attempt to read the form did not
 	// succeed. Reason carries a bounded code, never a driver message.
 	FormInventoryFailed = "failed"
+	// FormInventoryAttemptedUninventoried: a fill attempt reached this form
+	// (fill_attempted_at is recorded), but no preflight verdict, question rows,
+	// or filled counts cataloged it (bugs.md #553).
+	FormInventoryAttemptedUninventoried = "attempted_uninventoried"
 )
 
 // Where a recorded inventory came from. Both are real inspections of a live
@@ -227,10 +231,26 @@ func DeriveFormInventory(conn *sql.DB, jobID string) (FormInventory, error) {
 	// preparation cannot write this column at all, so the inference is now
 	// structural rather than a property of what the current callers happen to
 	// pass.
-	if summary, err := GetFillSummary(conn, jobID); err == nil && summary.FilledCount > 0 {
-		inventory.State = FormInventoryReady
-		inventory.Source = FormInventorySourceSession
-		return inventory, nil
+	if summary, err := GetFillSummary(conn, jobID); err == nil {
+		if summary.FilledCount > 0 {
+			inventory.State = FormInventoryReady
+			inventory.Source = FormInventorySourceSession
+			return inventory, nil
+		}
+		if summary.FillAttemptedAt != "" {
+			// bugs.md #553: a fill attempt reached this form without any
+			// preflight verdict, cataloged questions, or recorded filled
+			// fields. Report that distinct state instead of claiming nobody
+			// ever touched the form (not_prepared) or claiming it was
+			// completely inventoried (ready).
+			inventory.State = FormInventoryAttemptedUninventoried
+			if summary.FillSource != "" {
+				inventory.Source = summary.FillSource
+			} else {
+				inventory.Source = FormInventorySourceSession
+			}
+			return inventory, nil
+		}
 	}
 	return inventory, nil
 }

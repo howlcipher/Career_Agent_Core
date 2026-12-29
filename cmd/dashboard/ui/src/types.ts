@@ -241,7 +241,7 @@ export interface PacketEntry {
  * opened both produce zero questions, and telling the operator those are the
  * same thing is the defect this field exists to close (bugs.md #547).
  */
-export type FormInventoryState = 'not_prepared' | 'preparing' | 'ready' | 'failed';
+export type FormInventoryState = 'not_prepared' | 'preparing' | 'ready' | 'failed' | 'attempted_uninventoried';
 
 export interface FormInventory {
   state: FormInventoryState;
@@ -253,7 +253,7 @@ export interface FormInventory {
   /** A bounded code, never a driver message. */
   reason?: string;
   inspected_at?: string;
-  source?: 'preflight' | 'assisted_session';
+  source?: 'preflight' | 'assisted_session' | 'automatic' | 'assisted' | 'session';
   /** False when asking for an inspection now would be refused anyway. */
   preparable: boolean;
   stale?: boolean;
